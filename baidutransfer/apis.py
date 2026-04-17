@@ -194,8 +194,11 @@ class BaiduYunPanAPI(object):
         if rsp["errno"] == 2:
             raise utils.BaiduYunPanAPIParameterError(path, data)
         elif rsp["errno"] == 12:
+            # raise utils.TransferLimitExceededError(
+            #     rsp["target_file_nums_limit"], rsp["target_file_nums"]
+            # )
             raise utils.TransferLimitExceededError(
-                rsp["target_file_nums_limit"], rsp["target_file_nums"]
+                500, 9999
             )
         elif rsp["errno"] == 1504:
             # request exceeds deadline
@@ -206,7 +209,9 @@ class BaiduYunPanAPI(object):
             await asyncio.sleep(1)
             return await self.transfer(user_id, share_id, fsid_list, transfer_path)
         elif rsp["errno"]:
-            raise utils.BaiduYunPanAPIError(rsp["errno"], rsp["show_msg"])
+            # raise utils.BaiduYunPanAPIError(rsp["errno"], rsp["show_msg"])
+            logging.warning(f'errno: {rsp["errno"]} \nshow_msg: {rsp["show_msg"]}')
+            await asyncio.sleep(120)
 
     async def update_randsk(self, share_key, pwd):
         if not self._bdstoken:
